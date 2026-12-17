@@ -10,6 +10,8 @@ Hele oppgaveteksten, med de tre nivåene, står på infosiden.
 
 ## Vår løsning (Python)
 
+🎬 [Animasjon av verkstedet: overleveringene steg for steg (MP4, 720p)](docs/verkstedet-720p.mp4)
+
 Seks agenter, hver med egen jobb, egen system-prompt og egen løkke:
 
 | Agent | Jobb | Kilde |
