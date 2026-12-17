@@ -8,6 +8,46 @@ Samme dag har du møte med to andre kunder: Fjellbekk kommune klokken 10 og Kvei
 
 Hele oppgaveteksten, med de tre nivåene, står på infosiden.
 
+## Vår løsning (Python)
+
+Seks agenter, hver med egen jobb, egen system-prompt og egen løkke:
+
+| Agent | Jobb | Kilde |
+|---|---|---|
+| 🎅 verksmesteren | Fordeler jobben, avgjør uenighet, setter sammen siden | Nissene |
+| 📜 historikknissen | Hva som er lovet, besluttet og åpent | Møtereferatene |
+| 🔨 saksnissen | Hva sakene viser | Saksverktøyet (eksakt kundenavn, så Glitrevik aldri blandes inn) |
+| 🛷 leveransenissen | Milepæler og hva som er meldt levert | Leveranseplanen |
+| 🔍 kontrollnissen | Sjekker utkastet mot kildene og sender det tilbake ved feil | Alle tre |
+| ⚖️ advokatnissen | Djevelens advokat: de tre vanskeligste spørsmålene kunden kan stille | Alle tre |
+
+Overleveringene:
+
+1. Verksmesteren gir tre oppdrag i samme runde, ett per kilde. Nissene jobber **samtidig**.
+2. Er kildene **uenige**, sender verksmesteren et nytt, presist oppdrag til nissen som eier kilden som kan avgjøre det. Det står på siden under «Uenighet, sendt tilbake for avklaring».
+3. Utkastet går til kontrollnissen (godkjent, avvist eller usikker) og advokatnissen, samtidig.
+4. Siden leveres typet (`lever_brief`) og sjekkes av regler i kode (`sideregler.py`) før den tas imot:
+   - hver påstand har kilde;
+   - «levert» som kildene motsier, stoppes;
+   - ingen saker fra en annen kunde.
+5. Det kildene ikke kan avgjøre, står som **vet ikke**.
+
+```bash
+cd python
+python main.py                       # Glitreheim
+python main.py "Jeg har møte med Fjellbekk kommune klokken 10 i dag om søknadsperioden for skoleskyss. Lag forberedelsessiden."
+python evaluer.py 1                  # fellene, mot alle tre kundene
+python -m unittest discover -s tests -t .
+```
+
+Felles rammeverk i `python/`:
+
+- `agent.py`: budsjett, kostnad, parallelle verktøy, validering av input;
+- `kontroll.py`: kontrollnissen;
+- `levering.py`: typet resultat;
+- `regler.py`: regler i kode;
+- `evaluering.py`: kjører fellene og teller dem.
+
 ## Kom i gang
 
 ```bash

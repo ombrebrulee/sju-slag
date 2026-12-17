@@ -3,19 +3,24 @@ logg/verksted.js i roten av repoet:
 
   verksted({"n":1,"ms":0,"type":"start","agent":"verksmesteren",...});
 
-verkstedet.html leser filen hvert sekund og viser verkstedet mens det jobber:
-hvem som jobber, oppdrag som går mellom nissene, og tokens. Filen startes på
-nytt hver gang verksmesteren starter. VERKSTED_LOGG=0 i .env slår det av.
-Skrivingen skal aldri stoppe agenten, så feil her ignoreres.
+A page can load the file as a <script>, even from file://, by defining function verksted(e).
+The file starts afresh each time the head elf starts. VERKSTED_LOGG=0 in .env turns it off.
+Writing must never stop the agent, so errors here are ignored.
+
+Felles version: identical to the original, except that the previous log is kept in
+logg/arkiv/<time>.js instead of being overwritten, so runs can be compared afterwards.
 """
 
 import json
 import os
+import shutil
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 _FIL = Path(__file__).resolve().parent.parent / "logg" / "verksted.js"
+_ARKIV = _FIL.parent / "arkiv"
 
 _lås = threading.Lock()
 _n = 0
@@ -27,7 +32,7 @@ def _av() -> bool:
 
 
 def ny_hendelsesfil() -> None:
-    """Når verksmesteren starter: tom fil, løpenummer og klokke fra null."""
+    """Når verksmesteren starter: arkiver forrige logg, tom fil, løpenummer og klokke fra null."""
     global _n, _start
     with _lås:
         _n = 0
@@ -36,13 +41,17 @@ def ny_hendelsesfil() -> None:
             return
         try:
             _FIL.parent.mkdir(parents=True, exist_ok=True)
+            if _FIL.exists() and _FIL.stat().st_size > 0:
+                _ARKIV.mkdir(exist_ok=True)
+                stempel = datetime.fromtimestamp(_FIL.stat().st_mtime).strftime("%Y%m%d-%H%M%S")
+                shutil.copy2(_FIL, _ARKIV / f"{stempel}.js")
             _FIL.write_text("", encoding="utf-8")
         except Exception:  # Ingen fil, ingen visning. Agenten kjører som før.
             pass
 
 
 def hendelse(type_: str, **felt) -> None:
-    """Feltene skrives i den rekkefølgen de står, likt i alle fem språk."""
+    """Feltene skrives i den rekkefølgen de står."""
     global _n
     if _av():
         return
@@ -53,7 +62,7 @@ def hendelse(type_: str, **felt) -> None:
             tekst = json.dumps(linje, ensure_ascii=False, separators=(",", ":"))
             with open(_FIL, "a", encoding="utf-8", newline="\n") as f:
                 f.write(f"verksted({tekst});\n")
-        except Exception:  # Som over.
+        except Exception:
             pass
 
 
