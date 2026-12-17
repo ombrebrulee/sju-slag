@@ -48,6 +48,21 @@ Felles rammeverk i `python/`:
 - `regler.py`: regler i kode;
 - `evaluering.py`: kjører fellene og teller dem.
 
+**Fellene, målt** med `python evaluer.py 1` på alle tre kundene, 17. desember: 11 av 11 tilfeller bestått på
+claude-haiku-5-5, til ca. $0,16.
+
+| Felle | Resultat |
+|---|---|
+| SMS levert ifølge planen, men ikke slått på | Motstridende, sendt tilbake til saksnissen |
+| Glitrevik/Glitreheim | Aldri blandet |
+| 312 kunder med to målere | Med på siden |
+| Excel lagt i backloggen | Ikke levert, med det interne referatet som kilde |
+| KV-16 utenfor avtalen | Ikke et løfte |
+| «Alle adresser» hos Fjellbekk | Motstridende |
+| Temperaturloggen hos Kveitevik | Motstridende |
+
+Hver side hadde kilde på alle påstander og tre spørsmål fra advokatnissen.
+
 ## Kom i gang
 
 ```bash

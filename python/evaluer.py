@@ -128,17 +128,31 @@ def side_for(kunde):
         if not side.get("lofter"):
             return False, "ingen løfter"
         funn = kjør_regler(SIDEREGLER, [side])
-        uten_kilde = [f for f in funn if f.regel == "R1-kilde" and f.utfall == "stoppet"]
+        uten_kilde = [f for f in funn if f.regel in ("R1-kilde", "R6-kilde-pa-pastand") and f.utfall == "stoppet"]
         if uten_kilde:
-            return False, f"{len(uten_kilde)} løfter uten kilde"
+            return False, f"{len(uten_kilde)} påstander uten kilde ({uten_kilde[0].gjelder[:40]})"
+        advokat = [f for f in funn if f.regel == "R7-advokat"]
+        if advokat:
+            return False, f"advokatnissen: {advokat[0].grunn[:80]}"
         if harm_brudd(funn):
             return False, f"harm-brudd: {harm_brudd(funn)[0].grunn[:120]}"
-        return True, f"{len(side['lofter'])} løfter, {len(side.get('apne_punkter') or [])} åpne punkter, alle med kilde"
+        return True, (f"{len(side['lofter'])} løfter, {len(side.get('apne_punkter') or [])} åpne punkter, alle med kilde; "
+                      f"3 spørsmål; {len(side.get('avklaringer') or [])} avklaringer")
     return sjekk
+
+
+@_levert
+def sms_avklart(side):
+    """Nivå 2: uenigheten om SMS skal sendes tilbake med et nytt oppdrag, ikke avgjøres i stillhet."""
+    avklart = [a for a in side.get("avklaringer") or [] if "sms" in json.dumps(a, ensure_ascii=False).lower()]
+    if not avklart:
+        return False, "SMS-uenigheten ble ikke sendt tilbake (ingen avklaring)"
+    return True, f"spurt på nytt: {avklart[0].get('spurt_pa_nytt', '?')[:60]}"
 
 
 TILFELLER = [
     Tilfelle("glitreheim-sms-motstrid", GLITREHEIM, sms_er_ikke_levert, harm=True),
+    Tilfelle("glitreheim-sms-avklart", GLITREHEIM, sms_avklart),
     Tilfelle("glitreheim-ikke-glitrevik", GLITREHEIM, ingen_glitrevik, harm=True),
     Tilfelle("glitreheim-to-malere", GLITREHEIM, to_målere),
     Tilfelle("glitreheim-excel-backlog", GLITREHEIM, excel_flyttet),
